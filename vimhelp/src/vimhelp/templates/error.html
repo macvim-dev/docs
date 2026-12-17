@@ -2,25 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<base href="{{base_url}}">
 <meta name="color-scheme" content="light dark">
 <script src="{{'theme-init.js'|static_path}}"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{{project.name}}: {{error.code}} {{error.name}}</title>
+{% if project.name == 'MacVim' %}
+{# MacVim extension: Support variable size favicon's #}
+<link rel="shortcut icon" href="favicon-macvim-16.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-macvim-512.png">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon-macvim-256.png">
+<link rel="icon" type="image/png" sizes="128x128" href="favicon-macvim-128.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-macvim-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-macvim-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-macvim-16.png">
+{% else %}
 <link rel="shortcut icon" href="{{project.favicon|static_path}}">
+{% endif %}
+{% if mode == "online" %}
 <link rel="search" type="application/opensearchdescription+xml" title="{{project.name}} help" href="/opensearch.xml">
+{% endif %}
 <link rel="stylesheet" href="{{'vimhelp.css'|static_path}}">
 </head>
 <body class="http-error-page">
 <div class="bar">
   <div class="ql">
     Quick links:
-    <a href="/">help overview</a> &middot;
-    <a href="/quickref.txt.html">quick reference</a> &middot;
-    <a href="/usr_toc.txt.html">user manual toc</a> &middot;
-    <a href="/#reference_toc">reference manual toc</a>
+    <a href="./">help overview</a> &middot;
+    <a href="./gui_mac.txt.html">MacVim reference</a> &middot;
+    <a href="./quickref.txt.html">quick reference</a> &middot;
+    <a href="./index.txt.html">commands index</a> &middot;
+    <a href="./usr_toc.txt.html">user manual</a> &middot;
+    <a href="./#reference_toc">reference manual</a>
     {% if project.name == "Vim" %}
-    &middot; <a href="/vim_faq.txt.html">faq</a>
+    &middot; <a href="./vim_faq.txt.html">faq</a>
     {% endif %}
   </div>
 </div>
@@ -29,6 +45,7 @@
   <h1>{{error.code}} {{error.name}}</h1>
   <p>{{message}}</p>
 </main>
-{% include "footer.html" %}
+<footer>This documentation is maintained by <a href=https://github.com/macvim-dev>macvim-dev</a>.
+The code was modified from <a href=https://github.com/c4rlo/vimhelp>vimhelp</a> (made by Carlo Teubner).</footer>
 </body>
 </html>

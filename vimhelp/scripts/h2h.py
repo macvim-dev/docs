@@ -69,6 +69,11 @@ def main():
         help="Output tags.json file and client-side tags redirect/search, useful for static page",
     )
     parser.add_argument(
+        "--base-url",
+        default=".",
+        help="URL path the site is served from, used by 404.html (default: .)",
+    )
+    parser.add_argument(
         "--profile", "-P", action="store_true", help="Profile performance"
     )
     parser.add_argument(
@@ -150,6 +155,19 @@ def run(args):
         if args.out_dir is not None:
             with (args.out_dir / out_filename).open("w") as f:
                 f.write(redirect_html)
+
+    if args.web_version and args.out_dir is not None:
+        print("Generating 404.html...")
+        not_found_html = flask.render_template(
+            "error.html",
+            error={"code": 404, "name": "Not Found"},
+            message="The requested page could not be found. "
+            "Check the address or use the quick links above.",
+            project=vimh2h.PROJECTS[args.project],
+            mode=mode,
+            base_url=args.base_url,
+        )
+        (args.out_dir / "404.html").write_text(not_found_html)
 
     if args.out_dir is not None:
         print("Symlinking/creating static files...")
