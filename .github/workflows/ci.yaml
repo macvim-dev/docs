@@ -81,7 +81,7 @@ jobs:
           echo "Version string: $version_string"
 
           cd vimhelp
-          uv run scripts/h2h.py -i "$MACVIM_DIR/runtime/doc" -o ../build --project macvim --web-version --output-tags-json --version "$version_string" --commit "$MACVIM_COMMIT"
+          uv run scripts/h2h.py -i "$MACVIM_DIR/runtime/doc" -o ../build --project macvim --web-version --output-tags-json --base-url "/docs/" --version "$version_string" --commit "$MACVIM_COMMIT"
 
       - name: Generate sitemap
         run: |
