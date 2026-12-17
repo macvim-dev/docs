@@ -1,6 +1,19 @@
-{# This is the main content of each page; it gets rendered ahead of time. The
-first few lines of HTML that are missing from here are are in prelude.html;
-those are the only ones that get rendered dynamically with each request. #}
+<!DOCTYPE html>
+{% if theme %}
+<html lang="en" class="{{theme}}">
+{% else %}
+<html lang="en">
+{% endif %}
+<head>
+<meta charset="UTF-8">
+{% if theme %}
+<meta name="color-scheme" content="only {{theme}}">
+{% else %}
+<meta name="color-scheme" content="light dark">
+{% endif %}
+{% if not theme or mode != "offline" %}
+<script src="{{'theme-init.js'|static_path}}"></script>
+{% endif %}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{{project.name}} help pages, always up-to-date">
 <title>{{project.name}}: {{filename}}</title>
@@ -20,6 +33,9 @@ those are the only ones that get rendered dynamically with each request. #}
 
 {% if mode != "offline" %}
 {# MacVim does not host this on a server and cannot do dynamic queries #}
+{% if mode == "online" %}
+<link rel="search" type="application/opensearchdescription+xml" title="{{project.name}} help" href="opensearch.xml">
+{% endif %}
 <link rel="stylesheet" href="{{'tom-select.min.css'|static_path}}">
 <script defer src="{{'tom-select.base.min.js'|static_path}}"></script>
 {% endif %}
@@ -31,20 +47,6 @@ those are the only ones that get rendered dynamically with each request. #}
 <script src="{{'vimhelp-redirect.js'|static_path}}"></script>
 {% endif %}
 <script defer src="{{'vimhelp.js'|static_path}}"></script>
-
-{# MacVim extension: Offline light/dark mode selection using JavaScript #}
-{% if project.name == 'MacVim' %}
-<script>
-  if (document.cookie.indexOf('theme=light') != -1) {
-    document.getElementsByTagName("html")[0].className = 'light';
-    document.querySelector('meta[name="color-scheme"]').content = 'only light';
-  } else if (document.cookie.indexOf('theme=dark') != -1) {
-    document.getElementsByTagName("html")[0].className = 'dark';
-    document.querySelector('meta[name="color-scheme"]').content = 'only dark';
-  }
-</script>
-{% endif %}
-
 </head>
 <body>
 
