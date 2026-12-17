@@ -1,21 +1,17 @@
-#!/usr/bin/env .venv/bin/python3
+#!/usr/bin/env -S uv run
 
 # This script is meant to be run from the top-level directory of the
-# repository, as 'scripts/h2h.py'. The virtualenv must already exist
-# (use "inv venv" to create it).
+# repository, as 'scripts/h2h.py'. uv manages the project environment.
 
 import argparse
 import os.path
 import pathlib
-import sys
 
 import flask
 
-root_path = pathlib.Path(__file__).parent.parent
+from vimhelp import vimh2h
 
-sys.path.append(str(root_path))
-
-from vimhelp.vimh2h import VimH2H  # noqa: E402
+root_path = pathlib.Path(vimh2h.__file__).resolve().parent
 
 
 def main():
@@ -50,7 +46,7 @@ def main():
         "--theme",
         "-t",
         choices=("light", "dark"),
-        help="Color theme (default: OS-native)",
+        help="Color theme for generated files (default: OS-native)",
     )
     parser.add_argument(
         "--no-tags",
@@ -68,8 +64,7 @@ def main():
 
     app = flask.Flask(
         __name__,
-        root_path=str(pathlib.Path(__file__).resolve().parent),
-        template_folder="../vimhelp/templates",
+        root_path=str(root_path),
     )
     app.jinja_options["trim_blocks"] = True
     app.jinja_options["lstrip_blocks"] = True
@@ -92,20 +87,18 @@ def run(args):
     if not args.in_dir.is_dir():
         raise RuntimeError(f"{args.in_dir} is not a directory")
 
-    prelude = VimH2H.prelude(theme=args.theme)
-
     mode = "hybrid" if args.web_version else "offline"
 
     if not args.no_tags and (tags_file := args.in_dir / "tags").is_file():
         print("Processing tags file...")
-        h2h = VimH2H(mode=mode, project=args.project, tags=tags_file.read_text())
+        h2h = vimh2h.VimH2H(mode=mode, project=args.project, tags=tags_file.read_text())
         faq = args.in_dir / "vim_faq.txt"
         if faq.is_file():
             print("Processing FAQ tags...")
             h2h.add_tags(faq.name, faq.read_text())
     else:
         print("Initializing tags...")
-        h2h = VimH2H(mode=mode, project=args.project)
+        h2h = vimh2h.VimH2H(mode=mode, project=args.project)
         for infile in args.in_dir.iterdir():
             if infile.suffix == ".txt":
                 h2h.add_tags(infile.name, infile.read_text())
@@ -121,15 +114,14 @@ def run(args):
             continue
         content = infile.read_text()
         print(f"Processing {infile}...")
-        html = h2h.to_html(infile.name, content)
+        html = h2h.to_html(infile.name, content, theme=args.theme)
         if args.out_dir is not None:
             with (args.out_dir / f"{infile.name}.html").open("w") as f:
-                f.write(prelude)
                 f.write(html)
 
     if args.out_dir is not None:
         print("Symlinking/creating static files...")
-        static_dir = root_path / "vimhelp" / "static"
+        static_dir = root_path / "static"
         static_dir_rel = os.path.relpath(static_dir, args.out_dir)
         for target in static_dir.iterdir():
             target_name = target.name

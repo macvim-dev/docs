@@ -67,7 +67,10 @@ PAT_SPECIAL = (
     r"arg|arguments|ident|addr|group)]|vim9\[cmd]|"
     r"(?<=\s)\[[-a-z^A-Z0-9_]{2,}])"
 )
-PAT_TITLE = r"(Vim version [0-9.a-z]+|N?VIM REFERENCE.*)"
+PAT_TITLE = (
+    r"(\bVim version [0-9][0-9.a-z]*|"
+    r"^\s*(?:N?VIM REFERENCE.*|N?VIM USER MANUAL.*|N?VIM - main help file|NVIM - help))"
+)
 PAT_NOTE = (
     r"((?<!" + PAT_WORDCHAR + r")(?:note|NOTE|Notes?):?(?!" + PAT_WORDCHAR + r"))"
 )
@@ -243,11 +246,7 @@ class VimH2H:
         else:
             return name + ".html"
 
-    @staticmethod
-    def prelude(theme):
-        return flask.render_template("prelude.html", theme=theme)
-
-    def to_html(self, filename, contents):
+    def to_html(self, filename, contents, theme=None):
         is_help_txt = filename == "help.txt"
         lines = [line.rstrip("\r\n") for line in RE_NEWLINE.split(contents)]
 
@@ -368,7 +367,7 @@ class VimH2H:
                 out.append("</span>")
             out.append("\n")
 
-            if is_local_additions:
+            if is_local_additions and self._project.local_additions is not None:
                 out.append(self._project.local_additions)
 
         return flask.render_template(
@@ -380,6 +379,7 @@ class VimH2H:
             helptxt=self.htmlfilename("help.txt"),
             content=markupsafe.Markup("".join(out)),
             sidebar_headings=sidebar_headings,
+            theme=theme,
         )
 
 

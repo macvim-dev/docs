@@ -3,26 +3,28 @@
 This is the code behind the https://vimhelp.org website. It runs on
 [Google App Engine](https://cloud.google.com/appengine/).
 
-To make testing and deploying easier, a `tasks.py` file exists for use
-with the [_Invoke_](https://www.pyinvoke.org/) tool (which is similar in
-spirit to _Make_).
+To make testing and deploying easier, common project tasks are defined in
+`justfile` for use with [_just_](https://just.systems/). Run `just --list`
+to see the available recipes.
+
+## Local development
+
+Run `just run`, then open <http://localhost:8000/> for Vim or
+<http://neo.localhost:8000/> for Neovim. Both sites use the same routes;
+the hostname selects the documentation project.
 
 ## Generating static pages
 
 To generate static HTML pages instead of running on Google App Engine:
 
-- Create a virtualenv. If you have _Invoke_ installed, this is as easy as
-  `inv venv`. Alternatively:
-  ```
-  python3 -m venv --upgrade-deps .venv
-  .venv/bin/pip install -r requirements.txt
-  ```
-- Run the following (replace the `-i` parameter with the Vim documentation
-  location on your computer):
-  ```
-  scripts/h2h.py -i /usr/share/vim/vim90/doc/ -o html/
-  ```
-  The script offers a few options; run with `-h` to see what is available.
+1. Make sure you have [uv](https://docs.astral.sh/uv/).
+2. Run the following from the repository root (replace the `-i` parameter
+   with the Vim documentation location on your computer):
+   ```
+   scripts/h2h.py -i /usr/share/vim/vim92/doc/ -o html/
+   ```
+   uv creates or updates the project environment automatically.
+   The script offers a few options; run with `-h` to see what is available.
 
 ## License
 
