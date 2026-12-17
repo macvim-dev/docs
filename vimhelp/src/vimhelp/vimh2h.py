@@ -1,6 +1,6 @@
 # Translates Vim documentation to HTML
 
-from datetime import datetime
+from datetime import UTC, datetime
 import functools
 import html
 import json
@@ -277,7 +277,7 @@ class VimH2H:
         helptxt = "./" if self._mode != "offline" else "index.html"
         sidebar_headings = None
 
-        current_time = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%SZ")
+        current_time = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%SZ")
 
         return flask.render_template(
             "page.html",
@@ -424,7 +424,7 @@ class VimH2H:
             if is_local_additions and self._project.local_additions is not None:
                 out.append(self._project.local_additions)
 
-        current_time = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%SZ")
+        current_time = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%SZ")
 
         return flask.render_template(
             "page.html",
