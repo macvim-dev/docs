@@ -29,23 +29,31 @@ const tagTS = new TomSelect("#vh-select-tag", {
     loadThrottle: 250,
     valueField: "href",
     placeholder: "Go to keyword (type for autocomplete)",
-    onFocus: () => {
-        const ts = document.getElementById("vh-select-tag").tomselect;
-        ts.clear();
-        ts.clearOptions();
+    onFocus() {
+        this.clear();
+        this.clearOptions();
     },
-    shouldLoad: (query) => query.length >= 1,
-    load: async (query, callback) => {
+    shouldLoad(query) {
+        return query.length >= 1;
+    },
+    async load(query, callback) {
         let url = "/api/tagsearch?q=" + encodeURIComponent(query);
         if (document.location.protocol === "file:") {
-            url = "http://127.0.0.1:5000" + url;
+            url = "http://127.0.0.1:8000" + url;
         }
         const resp = await fetch(url);
         const respJson = await resp.json();
         callback(respJson.results);
     },
-    onChange: (value) => {
+    onChange(value) {
         if (value) {
+            // If we have a same-page anchor link, we need to manually clear
+            // the state or the old stale search term will still be shown.
+            // Safari also doesn't defocus it automatically so we need to do it
+            // manually.
+            this.clear(true);
+            this.blur();
+
             window.location = value;
         }
     }
