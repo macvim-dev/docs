@@ -395,7 +395,7 @@ class VimH2H:
                 elif command is not None:
                     # Vim uses backticks for command references. Neovim uses
                     # them for general inline code and marks links with bars.
-                    if self._project == VimProject:
+                    if self._project == VimProject or self._project == MacVimProject:
                         out.append(self.maplink(command, filename, "e"))
                     else:
                         out.extend(
