@@ -26,7 +26,11 @@ onResize();
 
 const tagTS = new TomSelect("#vh-select-tag", {
     maxItems: 1,
-    loadThrottle: 250,
+    // Online dynamic server route. Not used.
+    //loadThrottle: 250,
+    // Offline mode. We don't want throttling as we want snappy auto-complete.
+    loadThrottle: null,
+    refreshThrottle: 0,
     valueField: "href",
     placeholder: "Go to keyword (type for autocomplete)",
     onFocus: () => {
@@ -49,12 +53,15 @@ const tagTS = new TomSelect("#vh-select-tag", {
         */
 
         // Offline mode
+        const loadTags = () => window.tagsPromise ??= fetch("tags.json")
+            .then((r) => r.json())
+            .then((tags) => {
+                window.vimtags = tags;
+                window.sortedVimtags = Object.keys(tags).sort();
+            });
         if (!window.vimtags) {
             // Only download this file on demand as it's not tiny.
-            const tags_url = "tags.json";
-            const tags_resp = await fetch(tags_url);
-            window.vimtags = await tags_resp.json();
-            window.sortedVimtags = Object.keys(window.vimtags).sort();
+            await loadTags();
         }
         // Use logic from tagsearch.py
         const MAX_RESULT = 30;
