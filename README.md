@@ -6,7 +6,7 @@ This repository contains automation scripts to periodically generate an online w
 
 ## vimhelp
 
-The subfolder `vimhelp` is a forked version of vimhelp using Git subtree (we avoid using submodules to avoid having to make another repository just for the downstream changes). It contains changes to add support for a "MacVim" project and to change the output to match MacVim's needs. It also has some improvements to the offline mode (e.g. manual light/dark mode selection). There's also a custom filter to make `gui_mac.txt` render a little fancier, including showing the MacVim icon.
+The subfolder `vimhelp` is a forked version of vimhelp using Git subtree (we avoid using submodules to avoid having to make another repository just for the downstream changes). It contains changes to add support for a "MacVim" project and to change the output to match MacVim's needs. It also has some improvements to the offline mode (e.g. tag searching and redirection). There's also a custom filter to make `gui_mac.txt` render a little fancier, including showing the MacVim icon.
 
 Command used to add the subtree:
 ```
